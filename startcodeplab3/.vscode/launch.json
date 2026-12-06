@@ -1,0 +1,108 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "test_server",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/test_server",
+            "args": [
+                "5678",
+                "3"
+            ],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Set Disassembly Flavor to Intel",
+                    "text": "-gdb-set disassembly-flavor intel",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Clear debuginfod URLs",
+                    "text": "set debuginfod url",
+                    "ignoreFailures": true
+                }
+            ],
+            "preLaunchTask": "make test_server"
+        },
+        {
+            "name": "sensor_node 1",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/sensor_node",
+            "args": [
+                "1",
+                "2",
+                "127.0.0.1",
+                "5678"
+            ],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Set Disassembly Flavor to Intel",
+                    "text": "-gdb-set disassembly-flavor intel",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Clear debuginfod URLs",
+                    "text": "set debuginfod url",
+                    "ignoreFailures": true
+                }
+            ],
+            "preLaunchTask": "make sensor_node"
+        },
+        {
+            "name": "sensor_node 2",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/sensor_node",
+            "args": [
+                "2",
+                "5",
+                "127.0.0.1",
+                "5678"
+            ],
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "setupCommands": [
+                {
+                    "description": "Enable pretty-printing for gdb",
+                    "text": "-enable-pretty-printing",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Set Disassembly Flavor to Intel",
+                    "text": "-gdb-set disassembly-flavor intel",
+                    "ignoreFailures": true
+                },
+                {
+                    "description": "Clear debuginfod URLs",
+                    "text": "set debuginfod url",
+                    "ignoreFailures": true
+                }
+            ],
+            "preLaunchTask": "make sensor_node"
+        }
+    ]
+}
