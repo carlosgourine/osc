@@ -71,7 +71,13 @@ if (temp_room_id == 0 || temp_room_id > UINT16_MAX ||
     
 room_id=(uint16_t)temp_room_id;
 sensor_id=(uint16_t)temp_sensor_id;
+element_t zoek={0};
+zoek.sensor_id=sensor_id;
 
+if(dpl_get_index_of_element(sensor_list,&zoek)!=-1){
+    fprintf(stderr,"Duplicate sensor ID: %u\n",(unsigned int)sensor_id);
+    continue;
+}
 element_t sensor={0};
 sensor.room_id=room_id;
 sensor.sensor_id=sensor_id;
