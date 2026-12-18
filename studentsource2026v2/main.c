@@ -13,6 +13,27 @@
 #include "connmgr.h"
 #include "datamgr.h"
 #include "sensor_db.h"
+/*
+ * AI disclosure:
+ *
+ * This project is based on my implementations from the previous
+ * project labs and the provided starter code.
+ *
+ * I used ChatGPT (OpenAI, December 2026) for assistance with:
+ * - Adapting sbuffer.c so both the data manager and storage manager
+ *   read each measurement, using flags and condition variables.
+ * - Adapting datamgr.c and sensor_db.c to work with the shared buffer.
+ * - Implementing the connection timeout and managing client threads
+ *   in connmgr.c.
+ * - Making the pipe-based logging system thread-safe using a mutex.
+ * - Integrating the different modules in main.c, including thread
+ *   creation, termination and resource cleanup.
+ * - Generating and adapting code for these changes, debugging,
+ *   writing additional Python tests and interpreting Valgrind
+ *   and Helgrind results.
+ *
+ * Source: OpenAI ChatGPT, https://chatgpt.com/
+ */
 
 static int pipe_file_descriptor[2];
 static pid_t logger_process_id = -1;
@@ -47,8 +68,8 @@ int write_to_log_process(char *msg){
 }
 int create_log_process(){
     if(signal(SIGPIPE, SIG_IGN) == SIG_ERR){
-    perror("signal failed");
-    return -1;
+        perror("signal failed");
+        return -1;
 }
     if(pipe(pipe_file_descriptor) == -1){
         perror("pipe failed");
@@ -65,62 +86,62 @@ int create_log_process(){
         int new_message = 1;
         FILE *log_file = fopen("gateway.log", "w");
         if(log_file == NULL){
-         perror("Error opening log file");
-         close(fd);
-         _exit(1);
-}
+            perror("Error opening log file");
+            close(fd);
+             _exit(1);
+            }
 
         while(1){
             ssize_t bytes_read = read(fd, &character, 1);
 
             if(bytes_read == 0){break;}
             else if(bytes_read < 0){
-            perror("read failed");
-    close(fd);
-    fclose(log_file);
-    _exit(1);
+                perror("read failed");
+                close(fd);
+                fclose(log_file);
+                _exit(1);
 }
 
 
-if(new_message == 1){
-    time_t now = time(NULL);
-    struct tm *time_info = localtime(&now);
-    char timestamp[64];
+            if(new_message == 1){
+                time_t now = time(NULL);
+                struct tm *time_info = localtime(&now);
+                char timestamp[64];
 
-    if(time_info == NULL || strftime(timestamp, sizeof(timestamp), "%a %b %d %H:%M:%S %Y", time_info) == 0){
-        fprintf(stderr, "Timestamp failed\n");
-        fclose(log_file);
-        close(fd);
-        _exit(1);
-    }
+                if(time_info == NULL || strftime(timestamp, sizeof(timestamp), "%a %b %d %H:%M:%S %Y", time_info) == 0){
+                    fprintf(stderr, "Timestamp failed\n");
+                    fclose(log_file);
+                    close(fd);
+                    _exit(1);
+                }
 
-    if(fprintf(log_file, "%d %s ", sequence_number, timestamp) < 0){
-        perror("Log prefix failed");
-        fclose(log_file);
-        close(fd);
-        _exit(1);
-    }
-    new_message = 0;
-}
+                if(fprintf(log_file, "%d %s ", sequence_number, timestamp) < 0){
+                    perror("Log prefix failed");
+                    fclose(log_file);
+                    close(fd);
+                    _exit(1);
+                }
+                new_message = 0;
+            }
 
-if(character == '\0'){
-    if(fputc('\n', log_file) == EOF || fflush(log_file) == EOF){
-        perror("Log write failed");
-        fclose(log_file);
-        close(fd);
-        _exit(1);
-    }
-    sequence_number++;
-    new_message = 1;
-}
-else{
-    if(fputc(character, log_file) == EOF){
-        perror("Log write failed");
-        fclose(log_file);
-        close(fd);
-        _exit(1);
-    }
-}
+            if(character == '\0'){
+                if(fputc('\n', log_file) == EOF || fflush(log_file) == EOF){
+                    perror("Log write failed");
+                    fclose(log_file);
+                    close(fd);
+                    _exit(1);
+                }
+                sequence_number++;
+                new_message = 1;
+            }
+            else{
+                if(fputc(character, log_file) == EOF){
+                    perror("Log write failed");
+                    fclose(log_file);
+                    close(fd);
+                    _exit(1);
+                }
+            }
 
         }
 

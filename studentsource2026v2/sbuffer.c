@@ -1,5 +1,5 @@
 /**
- * \author {AUTHOR}
+ * \author Carlos Gourine
  */
 
 #include <stdlib.h>
@@ -35,17 +35,17 @@ int sbuffer_init(sbuffer_t **buffer) {
     (*buffer)->head = NULL;
     (*buffer)->tail = NULL;
     (*buffer)->finished = 0;
-if(pthread_mutex_init(&(*buffer)->mutex,NULL)!=0){
-    free(*buffer);
-    *buffer = NULL;
-    return SBUFFER_FAILURE;
-}
-if(pthread_cond_init(&(*buffer)->available,NULL)!=0){
-    pthread_mutex_destroy(&(*buffer)->mutex);
-    free(*buffer);
-    *buffer = NULL;
-    return SBUFFER_FAILURE;
-}
+    if(pthread_mutex_init(&(*buffer)->mutex,NULL)!=0){
+        free(*buffer);
+        *buffer = NULL;
+        return SBUFFER_FAILURE;
+    }
+    if(pthread_cond_init(&(*buffer)->available,NULL)!=0){
+        pthread_mutex_destroy(&(*buffer)->mutex);
+        free(*buffer);
+        *buffer = NULL;
+        return SBUFFER_FAILURE;
+    }
     return SBUFFER_SUCCESS;
 }
 
@@ -120,17 +120,17 @@ int sbuffer_remove(sbuffer_t *buffer, sensor_data_t *data, int reader){
 int sbuffer_insert(sbuffer_t *buffer, sensor_data_t *data) {
     sbuffer_node_t *dummy;
     if (buffer == NULL) return SBUFFER_FAILURE;
-dummy = malloc(sizeof(sbuffer_node_t));
-if(dummy == NULL){
-    if(data->id == 0){
-        pthread_mutex_lock(&buffer->mutex);
-        buffer->finished = 1;
-        pthread_cond_broadcast(&buffer->available);
-        pthread_mutex_unlock(&buffer->mutex);
-        return SBUFFER_SUCCESS;
+    dummy = malloc(sizeof(sbuffer_node_t));
+    if(dummy == NULL){
+        if(data->id == 0){
+            pthread_mutex_lock(&buffer->mutex);
+            buffer->finished = 1;
+            pthread_cond_broadcast(&buffer->available);
+            pthread_mutex_unlock(&buffer->mutex);
+            return SBUFFER_SUCCESS;
+        }
+        return SBUFFER_FAILURE;
     }
-    return SBUFFER_FAILURE;
-}
     dummy->data = *data;
     dummy->next = NULL;
     dummy->read_by_datamgr = 0;

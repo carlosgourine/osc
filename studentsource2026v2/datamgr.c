@@ -71,20 +71,20 @@ if (temp_room_id == 0 || temp_room_id > UINT16_MAX ||
    
 
     
-room_id=(uint16_t)temp_room_id;
-sensor_id=(uint16_t)temp_sensor_id;
-element_t zoek={0};
-zoek.sensor_id=sensor_id;
+        room_id=(uint16_t)temp_room_id;
+        sensor_id=(uint16_t)temp_sensor_id;
+        element_t zoek={0};
+        zoek.sensor_id=sensor_id;
 
-if(dpl_get_index_of_element(sensor_list,&zoek)!=-1){
-    fprintf(stderr,"Duplicate sensor ID: %u\n",(unsigned int)sensor_id);
-    continue;
-}
-element_t sensor={0};
-sensor.room_id=room_id;
-sensor.sensor_id=sensor_id;
+        if(dpl_get_index_of_element(sensor_list,&zoek)!=-1){
+            fprintf(stderr,"Duplicate sensor ID: %u\n",(unsigned int)sensor_id);
+            continue;
+        }
+        element_t sensor={0};
+        sensor.room_id=room_id;
+        sensor.sensor_id=sensor_id;
 
-sensor_list=dpl_insert_at_index(sensor_list,&sensor,dpl_size(sensor_list),true);
+        sensor_list=dpl_insert_at_index(sensor_list,&sensor,dpl_size(sensor_list),true);
     }
 }
 void *datamgr_run(void *arg){
@@ -96,51 +96,51 @@ void *datamgr_run(void *arg){
         sensor_id_t measurement_id = data.id;
         sensor_value_t measurement_temp = data.value;
         sensor_ts_t measurement_time = data.ts;
-element_t zoek={0};
-zoek.sensor_id=measurement_id;
+        element_t zoek={0};
+        zoek.sensor_id=measurement_id;
 
-int index=dpl_get_index_of_element(sensor_list,&zoek);
+        int index=dpl_get_index_of_element(sensor_list,&zoek);
 
-if(index==-1){
-    snprintf(msg,sizeof(msg),"Received sensor data with invalid sensor node ID %u",(unsigned int)measurement_id);
-    if(write_to_log_process(msg)<0){fprintf(stderr,"Log write failed\n");}
-    continue;
-}
+        if(index==-1){
+            snprintf(msg,sizeof(msg),"Received sensor data with invalid sensor node ID %u",(unsigned int)measurement_id);
+            if(write_to_log_process(msg)<0){fprintf(stderr,"Log write failed\n");}
+            continue;
+        }
 
-element_t *sensor=(element_t *)dpl_get_element_at_index(sensor_list,index);
+        element_t *sensor=(element_t *)dpl_get_element_at_index(sensor_list,index);
 
-if(sensor->count==RUN_AVG_LENGTH){
-    sensor->sum-=sensor->temperatures[sensor->next_index];
-}
-else{
-    sensor->count++;
-}
+        if(sensor->count==RUN_AVG_LENGTH){
+            sensor->sum-=sensor->temperatures[sensor->next_index];
+        }
+        else{
+            sensor->count++;
+        }
 
-sensor->temperatures[sensor->next_index]=measurement_temp;
-sensor->sum+=measurement_temp;
+        sensor->temperatures[sensor->next_index]=measurement_temp;
+        sensor->sum+=measurement_temp;
 
-sensor->next_index=(sensor->next_index+1)%RUN_AVG_LENGTH;
-sensor->last_modified=measurement_time;
-if(sensor->count==RUN_AVG_LENGTH){
-    sensor_value_t avg=sensor->sum/RUN_AVG_LENGTH;
+        sensor->next_index=(sensor->next_index+1)%RUN_AVG_LENGTH;
+        sensor->last_modified=measurement_time;
+        if(sensor->count==RUN_AVG_LENGTH){
+            sensor_value_t avg=sensor->sum/RUN_AVG_LENGTH;
 
-if(avg<SET_MIN_TEMP){
-    snprintf(msg,sizeof(msg),"Sensor node %u reports it's too cold (avg temp = %.2f)",(unsigned int)measurement_id,avg);
-    if(write_to_log_process(msg)<0){fprintf(stderr,"Log write failed\n");}
-}
+            if(avg<SET_MIN_TEMP){
+                snprintf(msg,sizeof(msg),"Sensor node %u reports it's too cold (avg temp = %.2f)",(unsigned int)measurement_id,avg);
+                if(write_to_log_process(msg)<0){fprintf(stderr,"Log write failed\n");}
+            }
 
-if(avg>SET_MAX_TEMP){
-    snprintf(msg,sizeof(msg),"Sensor node %u reports it's too hot (avg temp = %.2f)",(unsigned int)measurement_id,avg);
-    if(write_to_log_process(msg)<0){fprintf(stderr,"Log write failed\n");}
-}
-}
+            if(avg>SET_MAX_TEMP){
+                snprintf(msg,sizeof(msg),"Sensor node %u reports it's too hot (avg temp = %.2f)",(unsigned int)measurement_id,avg);
+                if(write_to_log_process(msg)<0){fprintf(stderr,"Log write failed\n");}
+            }
+        }
 
-}
-return NULL;
+    }
+    return NULL;
 }
 void datamgr_free(){
 
-        dpl_free( &sensor_list, true);}
+            dpl_free( &sensor_list, true);}
 
 uint16_t datamgr_get_room_id(sensor_id_t sensor_id){
     element_t *sensor=find_sensor(sensor_id);

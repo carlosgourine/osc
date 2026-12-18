@@ -1,5 +1,5 @@
 /**
- * \author {AUTHOR}
+ * \author Carlos Gourine
  */
 
 #ifndef _SBUFFER_H_
