@@ -16,8 +16,12 @@ FILE *open_db(char *filename, bool append){
         return NULL;
     }
 
-    write_to_log_process("Data file opened.");
-    return file_pointer;
+    if(write_to_log_process("Data file opened.") < 0){
+    fclose(file_pointer);
+    end_log_process();
+    return NULL;
+}
+return file_pointer;
 }
 
 int insert_sensor(FILE *f, sensor_id_t id, sensor_value_t value, sensor_ts_t ts){
